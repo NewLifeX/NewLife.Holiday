@@ -1,8 +1,6 @@
 # NewLife.Holiday - 중국 공휴일 판별 라이브러리
 
 ![GitHub top language](https://img.shields.io/github/languages/top/newlifex/newlife.holiday?logo=github)
-
-
 ![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.Holiday?logo=github)
 ![NuGet Downloads](https://img.shields.io/nuget/dt/NewLife.Holiday?logo=nuget)
 ![NuGet](https://img.shields.io/nuget/v/NewLife.Holiday?logo=nuget)
