@@ -13,6 +13,7 @@
 ### 依赖更新
 - **NewLife.Core**：升级至 12.1.2026.1201
 - **NewLife.UnitTest**：从预览版升级至最新正式版 1.2.2026.1201
+- **构建与测试工具**：升级 Microsoft.SourceLink.GitHub 至 11.0.100、Microsoft.NET.Test.Sdk 至 18.12.0、coverlet.collector 至 10.1.1
 
 ---
 
