@@ -3,7 +3,8 @@
 // Same binary is run under JIT (dotnet run) and NativeAOT (publish -p:PublishAot=true) to compare.
 //
 // 说明：AOT 能力验收冒烟件，由 .github/workflows/aot.yml 的 aot 矩阵（win-x64/linux-x64/linux-arm64
-// 原生 runner）与 loongarch64 job（QEMU + 龙芯 SDK）自动执行（非 0 退出码即失败）。
+// 原生 runner，阻断门禁）与 loongarch64 job（QEMU + 龙芯 SDK，探索）自动执行（非 0 退出码即失败）。
+// 每次运行输出一份“关键输出指纹”（HOLIDAY_SMOKE_FINGERPRINT 指定文件），CI 逐行比对 JIT 与 NativeAOT 两次运行。
 // 时刻类断言以 UTC 绝对时刻为准，不依赖运行环境本地时区；本地日期断言仅选跨时区稳定的样例。
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -326,7 +327,52 @@ Run("多语言-运行时翻译与带前缀日志", () =>
     }
 });
 
+// ---------------- 词表源生成（覆盖"只能靠运行时反射"的最后一块） ----------------
+
+Run("词表-本库源生成中文译文", () =>
+{
+    var saved = Localization.Culture;
+    try
+    {
+        Localization.Culture = CultureInfo.GetCultureInfo("zh-Hans");
+
+        // 这些键只存在于本库 Locales/*.yml；[ModuleInitializer] 注册若在 AOT 下失效，这里会回退英文
+        var skipped = Localization.Translate("No embedded resources found for [{0}].", "AOT");
+        if (skipped != "未找到[AOT]的嵌入资源") throw new Exception($"本库词表未注册: {skipped}");
+
+        var status = Localization.Translate(HolidayStatus.Normal.GetDescription() ?? "Regular");
+        if (status != "常规") throw new Exception($"状态词条翻译异常: {status}");
+    }
+    finally
+    {
+        Localization.Culture = saved;
+    }
+});
+
 // ---------------- 汇总 ----------------
+
+// 关键输出清单：JIT 与 AOT 两次运行逐行比对，发现两种执行形态的静默漂移
+var fingerprint = new List<String>();
+foreach (var r in results)
+{
+    fingerprint.Add($"{(r.Ok ? "PASS" : "FAIL")}\t{r.Name}");
+}
+fingerprint.Add($"transition: {("2026/10/1".ToDateTime().IsChinaHoliday() ? "holiday" : "workday")}");
+fingerprint.Add($"lunar: {Lunar.FromDateTime(new DateTime(2026, 2, 17))}");
+fingerprint.Add($"solar: {SolarTerms.GetTermTime(2026, SolarTerm.立春).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}");
+fingerprint.Add($"status: {HolidayStatus.Off.GetDescription()}");
+
+var fingerprintFile = Environment.GetEnvironmentVariable("HOLIDAY_SMOKE_FINGERPRINT");
+if (!fingerprintFile.IsNullOrWhiteSpace())
+{
+    try { File.WriteAllLines(fingerprintFile!, fingerprint, Encoding.UTF8); } catch (Exception ex) { Console.WriteLine($"[warn] 指纹写入失败: {ex.Message}"); }
+}
+
+Console.WriteLine("=== fingerprint ===");
+foreach (var line in fingerprint)
+{
+    Console.WriteLine(line);
+}
 
 Console.WriteLine("=== summary ===");
 var failed = 0;

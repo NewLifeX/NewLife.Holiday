@@ -9,6 +9,11 @@
     <RootNamespace>AotSmoke</RootNamespace>
     <PublishAot>true</PublishAot>
     <IsPackable>false</IsPackable>
+    <!-- 消费端姿态：开启裁剪/单文件/AOT 分析器，库侧任何不兼容用法都会在编译期显形 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
   </PropertyGroup>
 
   <ItemGroup>
