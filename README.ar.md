@@ -54,6 +54,16 @@ var holiday = new ChinaHoliday(XTrace.Log);
 
 تُترجم رسائل السجل وفق لغة السجل الحالية (`Localization.LogCulture`، أو `Localization.Culture` عند عدم تعيينها).
 
+## NativeAOT
+
+لا تستخدم المكتبة انعكاسًا وقت التشغيل ولا شيفرة ديناميكية، لذا تُنشر بسهولة باستخدام NativeAOT. تحمل الأهداف من `net8.0` فما فوق تعليقات التشذيب/AOT، ويعمل بناء `net8.0` في CI مع محلليات AOT والتشذيب دون أي تحذير. يأتي مولّد الشيفرة المصدرية للترجمة مع حزمة `NewLife.Core`، ويسجّل جداول الترجمة المدمجة عند تحميل الوحدة، لذا يبقى الإخراج متعدد اللغات متاحًا بعد التشذيب.
+
+``` xml
+<PropertyGroup>
+  <PublishAot>true</PublishAot>
+</PropertyGroup>
+```
+
 ## مهرجان الثالث من مارس في قوانغشي
 أضف مرجع `NewLife.Holiday` من NuGet واستورد مساحة الأسماء `NewLife.Holiday` لاستخدام طريقة التوسعة `IsGuangxiHoliday` على DateTime.  
 ``` csharp

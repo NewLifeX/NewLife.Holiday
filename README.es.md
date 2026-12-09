@@ -54,6 +54,16 @@ var holiday = new ChinaHoliday(XTrace.Log);
 
 Los mensajes se traducen según el idioma de registro actual (`Localization.LogCulture`, o `Localization.Culture` si no se establece).
 
+## NativeAOT
+
+La biblioteca no usa reflexión en tiempo de ejecución ni código dinámico, por lo que se publica sin problemas con NativeAOT. Los destinos desde `net8.0` incorporan las anotaciones de recorte/AOT, y la compilación `net8.0` ejecuta en CI los analizadores de AOT y recorte sin advertencias. El paquete `NewLife.Core` incluye el generador de código fuente de localización, que registra las tablas de traducción integradas al cargar el módulo, de modo que la salida multilingüe sobrevive al recorte.
+
+``` xml
+<PropertyGroup>
+  <PublishAot>true</PublishAot>
+</PropertyGroup>
+```
+
 ## Festival del 3 de marzo en Guangxi
 Referencie `NewLife.Holiday` desde NuGet e importe el espacio de nombres `NewLife.Holiday` para usar el método de extensión de DateTime `IsGuangxiHoliday`.  
 ``` csharp

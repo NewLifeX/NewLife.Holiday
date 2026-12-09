@@ -56,6 +56,10 @@ var holiday = new ChinaHoliday(XTrace.Log);
 
 Log messages are translated with the current log language (`Localization.LogCulture`, falling back to `Localization.Culture`).
 
+## NativeAOT
+
+No runtime reflection or dynamic code: the library publishes cleanly with NativeAOT (`<PublishAot>true</PublishAot>`). From `net8.0` onward the package carries trimming/AOT annotations and the build runs the AOT and trim analyzers with zero warnings; built-in translation tables are registered at module load by the localization source generator shipped with `NewLife.Core`, so multi-language output survives trimming.
+
 ## Ecosystem Map
 
 NewLife is a layered ecosystem of independently versioned open-source projects. The map below is shared verbatim by every NewLife repository; each project links to its repository and its primary NuGet package.

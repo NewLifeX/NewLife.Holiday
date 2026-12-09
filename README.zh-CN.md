@@ -54,6 +54,16 @@ var holiday = new ChinaHoliday(XTrace.Log);
 
 日志文案按当前日志语言翻译（`Localization.LogCulture`，未设置时跟随 `Localization.Culture`）。
 
+## NativeAOT
+
+库内没有运行时反射与动态代码，可直接使用 NativeAOT 发布。`net8.0` 及以后目标携带裁剪/AOT 注解，CI 中该目标以分析器零告警为门禁；上游 `NewLife.Core` 包自带的本地化源生成器会在模块加载时注册内置词表，多语言输出在裁剪后依然可用。
+
+``` xml
+<PropertyGroup>
+  <PublishAot>true</PublishAot>
+</PropertyGroup>
+```
+
 ## 广西三月三
 项目从Nuget引用 `NewLife.Holiday` ，代码中引入命名空间 `NewLife.Holiday`  即可使用DateTime扩展方法 IsGuangxiHoliday。  
 ``` csharp
