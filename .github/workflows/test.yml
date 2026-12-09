@@ -8,6 +8,27 @@ on:
   workflow_dispatch:
 
 jobs:
+  # AOT 分析器 0 告警门禁：库自身以 net8.0 + IsAotCompatible 编译，任何新增的 IL2xxx/IL3xxx 告警直接阻断。
+  # 与 RID 无关，单一 job；-warnaserror 同时把普通编译告警提升为错误。
+  analyzer:
+    name: aot analyzer check
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup dotNET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.x
+        cache: true
+        cache-dependency-path: '**/*.csproj'
+    - name: Library AOT Analyzer
+      run: dotnet build NewLife.Holiday\NewLife.Holiday.csproj -f net8.0 -c Release -warnaserror
+    - name: Smoke Consumer Analyzer
+      # 冒烟工程以消费端姿态（PublishAot + 三个分析器）编译，暴露库在下游被裁剪/单文件打包时的告警
+      run: dotnet build AotSmoke\AotSmoke.csproj -c Release -warnaserror
+
   # 全解决方案编译校验（含 Test 示例与 AotSmoke 冒烟工程），在 Windows 上执行以覆盖 net45/net461 目标
   build:
     name: build solution

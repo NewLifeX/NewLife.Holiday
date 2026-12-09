@@ -10,12 +10,12 @@ on:
 jobs:
   # NativeAOT 冒烟矩阵：NativeAOT 官方不支持跨 OS 编译，每个 RID 用原生 runner 发布运行。
   # 同一冒烟工程先以运行时模式跑一遍（JIT 对照），再 NativeAOT 发布运行，任一场景失败即非 0 退出码。
-  # 非阻塞策略（2026-10-17 决策）：AOT 冒烟为兼容性参考信号，环境/工具链问题失败时不阻塞主分支。
+  # 两次运行各写一份“关键输出指纹”，最后逐行比对，发现 JIT/AOT 静默漂移。
+  # 阻断策略（2026-12 决策）：win-x64 / linux-x64 / linux-arm64 为阻断门禁；LA64 探索步骤仍为参考信号。
   aot:
     name: aot (${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -43,9 +43,10 @@ jobs:
       if: runner.os == 'Linux'
       run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
     - name: JIT Baseline
-      # 同一冒烟工程以运行时模式运行（17 场景），为 NativeAOT 结果提供对照
+      # 同一冒烟工程以运行时模式运行，为 NativeAOT 结果提供对照；同时落一份输出指纹
       env:
         TZ: Asia/Shanghai
+        HOLIDAY_SMOKE_FINGERPRINT: ${{ runner.temp }}/jit.txt
       run: dotnet run -c Release --project AotSmoke/AotSmoke.csproj
     - name: Publish NativeAOT Smoke
       env:
@@ -54,8 +55,18 @@ jobs:
     - name: Run NativeAOT Smoke
       env:
         TZ: Asia/Shanghai
+        HOLIDAY_SMOKE_FINGERPRINT: ${{ runner.temp }}/aot.txt
       shell: bash
       run: ./AotSmoke/bin/aot-out/${{ matrix.bin }}
+    - name: Compare JIT vs NativeAOT
+      # 任一场景结果、节日判定、农历文本、节气时刻、状态描述出现差异即失败
+      shell: bash
+      run: |
+        if ! diff -u "${{ runner.temp }}/jit.txt" "${{ runner.temp }}/aot.txt"; then
+          echo "::error::JIT 与 NativeAOT 输出存在差异"
+          exit 1
+        fi
+        echo "JIT 与 NativeAOT 指纹逐行一致"
 
   # LoongArch64（linux-loongarch64，必选覆盖）：官方无 runner、运行时无原生 runner 分发；
   # 方案：docker + QEMU 用户态仿真（loong64 binfmt）+ 龙芯 SDK 在 loong64 容器内以 LA64 运行时运行冒烟程序
@@ -66,7 +77,7 @@ jobs:
   # MSBuild 任务属性赋值会随代码路径随机触发 NRE/内存破坏（RemoveDuplicates/CombineTargetFrameworkInfoProperties/
   # csc 动态正则等），不同轮次命中最先执行的任务，仓库侧无法修复；官方 SDK 修复该缺陷后可将探索步骤转为阻断门禁。
   # QEMU 用户态对 LASX/LSX 指令覆盖不全，关闭硬件内建（DOTNET_EnableHWIntrinsic=0）避免非法指令崩溃。
-  # 非阻塞策略（2026-10-17 决策）：LA64 与 AOT 均为兼容性参考信号，环境问题失败时不阻塞主分支（可跳过）。
+  # 非阻塞策略（2026-10-17 决策）：LA64 为兼容性探索信号，环境问题失败时不阻塞主分支；三平台 AOT 冒烟已转阻断门禁。
   loongarch64:
     name: aot (linux-la64 qemu)
     runs-on: ubuntu-latest
@@ -95,7 +106,7 @@ jobs:
       run: |
         dotnet restore AotSmoke/AotSmoke.csproj
         dotnet build AotSmoke/AotSmoke.csproj -c Release --no-restore
-    - name: JIT Smoke in loong64 Container (17 场景)
+    - name: JIT Smoke in loong64 Container (18 场景)
       run: |
         docker run --rm --platform linux/loong64 \
           -v "$PWD:/src" -w /src \
