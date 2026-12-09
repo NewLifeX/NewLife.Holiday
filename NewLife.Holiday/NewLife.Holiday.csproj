@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net45;net461;netstandard2.0;netstandard2.1</TargetFrameworks>
+    <TargetFrameworks>net45;net461;netstandard2.0;netstandard2.1;net8.0</TargetFrameworks>
     <AssemblyTitle>NewLife.Holiday - Chinese Holiday Library</AssemblyTitle>
     <Description>Chinese holiday and adjusted-workday identification library with built-in annual holiday data and lunar festival support. Works fully offline and supports .NET Framework 4.5, .NET Standard 2.0/2.1 and modern .NET.</Description>
     <Company>新生命开发团队</Company>
@@ -55,9 +55,19 @@
     <PackageReference Include="NewLife.Core" Version="12.1.2026.1201" />
   </ItemGroup>
 
+  <!-- net8.0 目标用于 NativeAOT 分析器与裁剪元数据；IsAotCompatible 会一并带出 IsTrimmable 与 AOT/裁剪分析器 -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="China\**\*" />
     <EmbeddedResource Include="Guangxi\**\*" />
+  </ItemGroup>
+
+  <!-- 下游词表：由 NewLife.Core 随包分发的 Localization 源生成器编译期转为静态表，NativeAOT 下同样生效 -->
+  <ItemGroup>
+    <AdditionalFiles Include="Locales\*.yml" />
   </ItemGroup>
 
   <ItemGroup>

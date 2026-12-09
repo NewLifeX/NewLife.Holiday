@@ -409,6 +409,26 @@ public class LocalizationTests
     }
 
     [Fact]
+    [DisplayName("本库词表_通过源生成注册且中文译文生效")]
+    public void LibraryLocales_RegisteredBySourceGenerator()
+    {
+        var saved = Localization.Culture;
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-Hans");
+
+            // 这些键只存在于本库 Locales/*.yml，验证源生成器已把它们编入程序集并在模块初始化时注册
+            Assert.Equal("日期超出农历支持范围", Localization.Translate("The date is outside the supported lunar calendar range."));
+            Assert.Equal("未找到[Test]的嵌入资源", Localization.Translate("No embedded resources found for [{0}].", "Test"));
+            Assert.Equal("常规", Localization.Translate("Regular"));
+        }
+        finally
+        {
+            Localization.Culture = saved;
+        }
+    }
+
+    [Fact]
     [DisplayName("默认日志_未注入时使用空日志保持静默")]
     public void DefaultLog_IsNullLogger()
     {
