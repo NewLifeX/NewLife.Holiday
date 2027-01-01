@@ -5,7 +5,7 @@
     <AssemblyTitle>假期识别示例程序</AssemblyTitle>
     <Description>用于演示中国与广西假期识别、节气计算等功能的控制台程序。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>1.0</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>

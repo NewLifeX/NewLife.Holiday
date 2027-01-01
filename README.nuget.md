@@ -154,6 +154,6 @@ Website: https://newlifex.com · Open source organization: https://github.com/Ne
 
 ## License
 
-MIT License © 2002-2026 NewLife Team
+MIT License © 2002-2027 NewLife Team
 
 [GitHub](https://github.com/NewLifeX/NewLife.Holiday) | [Website](https://newlifex.com)
