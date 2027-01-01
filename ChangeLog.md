@@ -1,5 +1,22 @@
 # NewLife.Holiday 版本更新记录
 
+## v1.7.2027.0101 (2027-01-01)
+
+### 目标框架与 AOT
+- **net8.0 目标**：库新增 net8.0 目标并启用 `IsAotCompatible`，使裁剪与 NativeAOT 分析器、裁剪元数据能够生效
+- **AOT 门禁**：冒烟工程开启消费端分析器并输出分析指纹，AOT 检查转为阻断门禁
+
+### 多语言本地化
+- **词表源生成**：`Locales/*.yml` 改由 NewLife.Core 随包分发的本地化源生成器在编译期静态化并注册，修复此前词条从未加载导致中文等多语言译文实际未生效的问题
+- **回归测试**：补充本地化测试，覆盖词表加载与译文生效
+
+### 依赖更新
+- 升级 NewLife.Core 到 12.2.2027.101
+- 升级 Microsoft.SourceLink.GitHub 到 11.0.101、Microsoft.NET.Test.Sdk 到 18.13.0、xunit.runner.visualstudio 到 4.0.2
+- 已核对 NewLife.UnitTest 1.2.2026.1201、xunit 2.9.3、coverlet.collector 10.1.1 为最新正式版
+
+---
+
 ## v1.6.2026.1201 (2026-12-01)
 
 ### 假期数据

@@ -6,7 +6,7 @@
     <Description>Chinese holiday and adjusted-workday identification library with built-in annual holiday data and lunar festival support. Works fully offline and supports .NET Framework 4.5, .NET Standard 2.0/2.1 and modern .NET.</Description>
     <Company>新生命开发团队</Company>
     <Copyright>版权所有(C) 新生命开发团队 2002~2027</Copyright>
-    <VersionPrefix>1.6</VersionPrefix>
+    <VersionPrefix>1.7</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
     <FileVersion>$(Version)</FileVersion>
@@ -30,7 +30,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Holiday</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName)</PackageTags>
-    <PackageReleaseNotes>新增 2027 年全国法定节假日与调休上班数据；新增 2027 年广西三月三预测数据并同步 2026 年安排；补充全国节假日与广西三月三年度判定测试；升级 NewLife.Core 至 12.1.2026.1201、NewLife.UnitTest 至 1.2.2026.1201；升级 Microsoft.SourceLink.GitHub 至 11.0.100、Microsoft.NET.Test.Sdk 至 18.12.0、coverlet.collector 至 10.1.1</PackageReleaseNotes>
+    <PackageReleaseNotes>新增 net8.0 目标并启用 IsAotCompatible，增强 NativeAOT 与裁剪分析器支持；假期名称与运行时消息词表接入源生成器，中文等多语言译文编译期静态化并真正生效；补充本地化回归测试与 AOT 消费端分析器检查；升级 NewLife.Core 到 12.2.2027.101、Microsoft.SourceLink.GitHub 到 11.0.101、Microsoft.NET.Test.Sdk 到 18.13.0、xunit.runner.visualstudio 到 4.0.2</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
