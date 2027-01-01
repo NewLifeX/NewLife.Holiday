@@ -16,6 +16,9 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <!-- Microsoft.SourceLink.GitHub 11.0.101 传递引入 System.IO.Hashing 11.0.1，对 net8.0 报未测试框架支持警告；
+         该提示不影响运行，抑制以免 CI 的 -warnaserror 编译门禁被无关告警打断 -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <SignAssembly>True</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Doc\newlife.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
